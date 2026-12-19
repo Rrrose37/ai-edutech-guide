@@ -46,7 +46,7 @@
   /* 문단 끝에 한 단어만 남는 줄을 줄이고, 제목은 줄 길이를 고르게 */
   p, li, dd, .note { text-wrap: pretty; }
   h1, h2, h3, h4, summary { text-wrap: balance; }
-  nav.menu a, .fontbtn, .tabs button, .seg button, details.fold > summary, details.risk summary, .reset-btn, .res a.btn, .jump a {
+  nav.menu a, .fontbtn, .tabs button, .seg button, details.fold > summary, details.risk summary, .step-fold > summary, .reset-btn, .res a.btn, .jump a {
     transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease), border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
   }
   img { max-width: 100%; }
@@ -123,10 +123,8 @@
   .grid { display: grid; gap: 16px; }
   .g3 { grid-template-columns: repeat(3, 1fr); }
   /* 5대 핵심 가치: 데스크톱에서 3 + 2(가운데 정렬) */
-  .g5 { grid-template-columns: repeat(6, 1fr); }
-  .g5 > * { grid-column: span 2; }
-  .g5 > :nth-child(4) { grid-column: 2 / span 2; }
-  .g5 > :nth-child(5) { grid-column: 4 / span 2; }
+  .g5 { grid-template-columns: repeat(5, 1fr); }
+  .g5 > .card { padding: 20px 18px; }
   .g2 { grid-template-columns: repeat(2, 1fr); }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow); }
   .card p { margin: 0; }
@@ -183,6 +181,14 @@
   .other-aud p { margin: 0; font-weight: 700; color: var(--muted); font-size: 1rem; }
   .other-aud a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border: 1.5px solid var(--line); border-radius: 999px; background: #fff; color: var(--accent); font-weight: 700; font-size: 1rem; text-decoration: none; transition: border-color var(--dur) var(--ease), background-color var(--dur) var(--ease); }
   .other-aud a:hover, .other-aud a:focus-visible { border-color: var(--accent); background: var(--accent-soft); }
+  /* 섹션 끝 이전·다음 */
+  .sec-nav { display: flex; flex-wrap: wrap; gap: 10px 12px; margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--line); }
+  .sec-nav a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 18px; border: 1.5px solid var(--line); border-radius: 999px; background: #fff; color: var(--accent); font-weight: 700; font-size: 1rem; text-decoration: none; transition: border-color var(--dur) var(--ease), background-color var(--dur) var(--ease); }
+  .sec-nav a:hover, .sec-nav a:focus-visible { border-color: var(--accent); background: var(--accent-soft); }
+  .sec-nav .next { margin-left: auto; }
+  .sec-nav .arr { display: inline-block; transition: transform var(--dur) var(--ease); }
+  .sec-nav .next:hover .arr, .sec-nav .next:focus-visible .arr { transform: translateX(3px); }
+  .sec-nav .prev:hover .arr, .sec-nav .prev:focus-visible .arr { transform: translateX(-3px); }
   .other-aud .arr { display: inline-block; transition: transform var(--dur) var(--ease); }
   .other-aud a:hover .arr, .other-aud a:focus-visible .arr { transform: translateX(3px); }
   .lead { font-size: 1.15rem; background: var(--accent-soft); border-left: 5px solid var(--accent); padding: 16px 20px; border-radius: 0 var(--radius) var(--radius) 0; margin: 0 0 8px; }
@@ -238,7 +244,16 @@
   .step .badge small { font-size: .8rem; opacity: .9; font-weight: 600; }
   .step .badge b { font-size: 1.5rem; }
   .step.pre .badge { background: var(--teal-text); }
-  .step h3 { margin-bottom: 6px; }
+  .step h3 { margin: 0; }
+  /* 단계 접기: 제목을 누르면 설명이 펼쳐짐 */
+  .step-fold > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 12px; min-height: 44px; border-radius: var(--radius-in); }
+  .step-fold > summary::-webkit-details-marker { display: none; }
+  .step-fold > summary::after { content: ""; flex-shrink: 0; margin-left: auto; margin-right: 4px; width: 9px; height: 9px; border-right: 2.5px solid var(--accent); border-bottom: 2.5px solid var(--accent); transform: translateY(-3px) rotate(45deg); transition: transform var(--dur) var(--ease); }
+  .step-fold[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
+  .step-fold > summary:hover h3 { text-decoration: underline; text-underline-offset: 4px; }
+  .step-body { padding-top: 8px; }
+  .step-fold[open] > .step-body { animation: fold-in 200ms var(--ease); }
+  .step .badge { align-self: start; min-height: 64px; }
   .step p, .step ul { margin: 0; color: var(--muted); font-size: 1rem; }
   .step ul { padding-left: 1.2em; margin-top: 6px; }
   .branch { display: inline-block; margin-top: 8px; font-size: .95rem; font-weight: 700; color: var(--navy); background: var(--teal-soft); border-radius: var(--radius-in); padding: 2px 10px; }
@@ -356,7 +371,8 @@
     .principles li { grid-template-columns: 1fr; gap: 6px; }
     .tag { justify-self: start; }
     .step { grid-template-columns: 1fr; }
-    .step .badge { flex-direction: row; gap: 8px; justify-content: flex-start; padding: 6px 12px; }
+    .step .badge { flex-direction: row; gap: 8px; justify-content: flex-start; padding: 6px 12px; min-height: 0; align-self: stretch; }
+    .step { gap: 10px; }
     details.risk .body { grid-template-columns: 1fr; }
     section { padding: 48px 0; }
     .tabs button { padding: 10px 14px; font-size: 1rem; }
@@ -399,10 +415,10 @@
     .brand { --logo-h: 25px; }
   }
   @media print {
-    .topbar, .who, .fontbtn, .tabs, .seg, .pick, .totop, .jump, .reset-btn, .other-aud, .qnav, .menu-reveal, .progress { display: none !important; }
-    .panel, details[open] > .fold-body, details.risk[open] > .body { animation: none !important; }
+    .topbar, .who, .fontbtn, .tabs, .seg, .pick, .totop, .jump, .reset-btn, .other-aud, .qnav, .menu-reveal, .progress, .sec-nav { display: none !important; }
+    .panel, details[open] > .fold-body, details.risk[open] > .body, .step-fold[open] > .step-body { animation: none !important; }
     .print-level { display: block !important; }
-    details.fold > summary::after, details.risk summary::after { content: none !important; }
+    details.fold > summary::after, details.risk summary::after, .step-fold > summary::after { content: none !important; }
     details::details-content { content-visibility: visible; display: block; }
     .panel[hidden], .level[hidden] { display: block !important; }
     .hero { background: none; color: var(--navy); padding: 0 0 16px; }
@@ -413,7 +429,7 @@
     .card, .step, details.risk { box-shadow: none; break-inside: avoid; }
     details.risk .body { display: grid !important; }
   }
-  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } .who-btns button:hover .go svg, .who-btns button:focus-visible .go svg, .jump a .arr, .other-aud .arr, nav.menu { transform: none !important; } }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } .who-btns button:hover .go svg, .who-btns button:focus-visible .go svg, .jump a .arr, .other-aud .arr, .sec-nav .arr, nav.menu { transform: none !important; } }
 </style>
 </head>
 <body>
@@ -491,6 +507,7 @@
         <article class="card value"><span class="num">4</span><h3>안전성</h3><p>기술적 오류, 개인정보 침해, 정서적 의존, 유해 콘텐츠로부터 학생을 빈틈없이 보호합니다.</p></article>
         <article class="card value"><span class="num">5</span><h3>투명성</h3><p>AI 활용 여부와 데이터 사용 범위를 명확히 알리고, 누구나 이해할 수 있게 합니다.</p></article>
       </div>
+      <nav class="sec-nav" aria-label="이전·다음 섹션"><a class="next" href="#guide">다음: 대상별 길잡이 <span class="arr" aria-hidden="true">→</span></a></nav>
     </div>
   </section>
 
@@ -533,7 +550,7 @@
           <span class="pick-note">페이지 전체에 함께 적용됩니다</span>
         </div>
 
-        <details class="fold" open data-qlabel="쓸 때 이렇게">
+        <details class="fold" data-qlabel="쓸 때 이렇게">
           <summary><h3>AI⁠·⁠에듀테크를 쓸 때 이렇게 해요</h3></summary>
           <div class="fold-body">
         <div class="level" data-group="s" data-level="e">
@@ -651,7 +668,7 @@
           <span class="pick-note">페이지 전체에 함께 적용됩니다</span>
         </div>
 
-        <details class="fold" open data-qlabel="수업에서 쓸 때">
+        <details class="fold" data-qlabel="수업에서 쓸 때">
           <summary><h3>수업에서 AI⁠·⁠에듀테크를 쓸 때</h3></summary>
           <div class="fold-body">
         <div class="level" data-group="t" data-level="e">
@@ -773,7 +790,7 @@
           <span class="pick-note">페이지 전체에 함께 적용됩니다</span>
         </div>
 
-        <details class="fold" open data-qlabel="가정에서 쓸 때">
+        <details class="fold" data-qlabel="가정에서 쓸 때">
           <summary><h3>가정에서 AI⁠·⁠에듀테크를 쓸 때</h3></summary>
           <div class="fold-body">
         <div class="level" data-group="p" data-level="e">
@@ -845,6 +862,7 @@
         </details>
         <nav class="other-aud" aria-label="다른 대상 안내"><p>다른 대상 안내 보기</p><a href="#student" data-aud="student">학생 안내 <span class="arr" aria-hidden="true">→</span></a><a href="#teacher" data-aud="teacher">선생님 안내 <span class="arr" aria-hidden="true">→</span></a></nav>
       </div>
+      <nav class="sec-nav" aria-label="이전·다음 섹션"><a class="prev" href="#values"><span class="arr" aria-hidden="true">←</span> 이전: 한눈에 보기</a><a class="next" href="#adopt">다음: 도입 절차 <span class="arr" aria-hidden="true">→</span></a></nav>
     </div>
   </section>
 
@@ -859,32 +877,32 @@
       <ol class="steps">
         <li class="step pre">
           <div class="badge"><small>권장</small><b>사전</b></div>
-          <div><h3>교육적 활용을 위한 도입 타당성 사전 진단 <a class="pg" href="AI%C2%B7%EC%97%90%EB%93%80%ED%85%8C%ED%81%AC_%EA%B0%80%EC%9D%B4%EB%93%9C%EB%9D%BC%EC%9D%B8.pdf#page=27" target="_blank" rel="noopener" aria-label="원문 27쪽 열기(새 창)">원문 27쪽</a></h3>
+          <details class="step-fold"><summary><h3>교육적 활용을 위한 도입 타당성 사전 진단 <a class="pg" href="AI%C2%B7%EC%97%90%EB%93%80%ED%85%8C%ED%81%AC_%EA%B0%80%EC%9D%B4%EB%93%9C%EB%9D%BC%EC%9D%B8.pdf#page=27" target="_blank" rel="noopener" aria-label="원문 27쪽 열기(새 창)">원문 27쪽</a></h3></summary><div class="step-body">
             <p>법적 의무는 아니지만 서울시교육청이 적극 권장하는 단계입니다. 학교⁠·⁠학년⁠·⁠교과⁠·⁠교사 개인 단위로 교육적 가치, 연령 제한, 개인정보가 AI 학습에 무단 활용되지 않는지 등을 스스로 점검합니다.</p>
-            <p class="jump"><a href="#teacher-units" data-open-fold="teacher-units"><span class="arr" aria-hidden="true">→</span> 선생님 탭의 ‘도입 전, 단위별로 함께 나누는 고민’ 보기</a></p></div>
+            <p class="jump"><a href="#teacher-units" data-open-fold="teacher-units"><span class="arr" aria-hidden="true">→</span> 선생님 탭의 ‘도입 전, 단위별로 함께 나누는 고민’ 보기</a></p></div></details>
         </li>
         <li class="step">
           <div class="badge"><small>단계</small><b>1</b></div>
-          <div><h3>의견 수렴 및 검토 <a class="pg" href="AI%C2%B7%EC%97%90%EB%93%80%ED%85%8C%ED%81%AC_%EA%B0%80%EC%9D%B4%EB%93%9C%EB%9D%BC%EC%9D%B8.pdf#page=28" target="_blank" rel="noopener" aria-label="원문 28쪽 열기(새 창)">원문 28쪽</a></h3>
+          <details class="step-fold"><summary><h3>의견 수렴 및 검토 <a class="pg" href="AI%C2%B7%EC%97%90%EB%93%80%ED%85%8C%ED%81%AC_%EA%B0%80%EC%9D%B4%EB%93%9C%EB%9D%BC%EC%9D%B8.pdf#page=28" target="_blank" rel="noopener" aria-label="원문 28쪽 열기(새 창)">원문 28쪽</a></h3></summary><div class="step-body">
             <p>학교장은 교원의 의견을 모아 도입할 후보 도구를 정하고, ‘학습지원 소프트웨어’에 해당하는지 확인합니다. 아래 중 하나라도 해당하면 학교운영위원회 심의가 필요합니다.</p>
-            <ul><li>학생 개인정보를 수집⁠·⁠이용⁠·⁠제공 등 처리하는 경우</li><li>교과 성취기준과 관련된 학습콘텐츠를 포함하고, 교육과정 운영 지원을 목적으로 개발⁠·⁠보급된 경우</li></ul></div>
+            <ul><li>학생 개인정보를 수집⁠·⁠이용⁠·⁠제공 등 처리하는 경우</li><li>교과 성취기준과 관련된 학습콘텐츠를 포함하고, 교육과정 운영 지원을 목적으로 개발⁠·⁠보급된 경우</li></ul></div></details>
         </li>
         <li class="step">
           <div class="badge"><small>단계</small><b>2</b></div>
-          <div><h3>기준 충족 여부 확인 <a class="pg" href="AI%C2%B7%EC%97%90%EB%93%80%ED%85%8C%ED%81%AC_%EA%B0%80%EC%9D%B4%EB%93%9C%EB%9D%BC%EC%9D%B8.pdf#page=28" target="_blank" rel="noopener" aria-label="원문 28쪽 열기(새 창)">원문 28쪽</a></h3>
-            <p>「개인정보 보호법」에 근거한 <b>필수 기준 5가지</b>는 반드시 확인합니다. 최소처리원칙 준수, 개인정보 안전조치 의무, 열람⁠·⁠정정⁠·⁠삭제⁠·⁠처리정지 절차, 만 14세 미만 아동의 개인정보 보호, 보호책임자⁠·⁠제3자 제공⁠·⁠위탁 정보입니다. 필수 기준 체크리스트와 증빙 자료는 에듀집(edzip.kr)에서 볼 수 있고, 선택 기준은 학교가 상황에 맞게 판단합니다.</p></div>
+          <details class="step-fold"><summary><h3>기준 충족 여부 확인 <a class="pg" href="AI%C2%B7%EC%97%90%EB%93%80%ED%85%8C%ED%81%AC_%EA%B0%80%EC%9D%B4%EB%93%9C%EB%9D%BC%EC%9D%B8.pdf#page=28" target="_blank" rel="noopener" aria-label="원문 28쪽 열기(새 창)">원문 28쪽</a></h3></summary><div class="step-body">
+            <p>「개인정보 보호법」에 근거한 <b>필수 기준 5가지</b>는 반드시 확인합니다. 최소처리원칙 준수, 개인정보 안전조치 의무, 열람⁠·⁠정정⁠·⁠삭제⁠·⁠처리정지 절차, 만 14세 미만 아동의 개인정보 보호, 보호책임자⁠·⁠제3자 제공⁠·⁠위탁 정보입니다. 필수 기준 체크리스트와 증빙 자료는 에듀집(edzip.kr)에서 볼 수 있고, 선택 기준은 학교가 상황에 맞게 판단합니다.</p></div></details>
         </li>
         <li class="step">
           <div class="badge"><small>단계</small><b>3</b></div>
-          <div><h3>학교운영위원회 심의 <a class="pg" href="AI%C2%B7%EC%97%90%EB%93%80%ED%85%8C%ED%81%AC_%EA%B0%80%EC%9D%B4%EB%93%9C%EB%9D%BC%EC%9D%B8.pdf#page=29" target="_blank" rel="noopener" aria-label="원문 29쪽 열기(새 창)">원문 29쪽</a></h3>
+          <details class="step-fold"><summary><h3>학교운영위원회 심의 <a class="pg" href="AI%C2%B7%EC%97%90%EB%93%80%ED%85%8C%ED%81%AC_%EA%B0%80%EC%9D%B4%EB%93%9C%EB%9D%BC%EC%9D%B8.pdf#page=29" target="_blank" rel="noopener" aria-label="원문 29쪽 열기(새 창)">원문 29쪽</a></h3></summary><div class="step-body">
             <p>심의 대상인 학습지원 소프트웨어일 때만 거치는 단계입니다.</p>
             <ul><li>회의 개최 7일 전까지 위원에게 안건 자료 송부</li><li>학교 홈페이지에 회의 일정과 안건 공고</li><li>필요하면 교과협의회 대표 교사의 설명 청취</li></ul>
-            <span class="branch">심의 대상이 아니면 → 바로 4단계로</span></div>
+            <span class="branch">심의 대상이 아니면 → 바로 4단계로</span></div></details>
         </li>
         <li class="step">
           <div class="badge"><small>단계</small><b>4</b></div>
-          <div><h3>도입 확정 및 개인정보 처리 동의 받기 <a class="pg" href="AI%C2%B7%EC%97%90%EB%93%80%ED%85%8C%ED%81%AC_%EA%B0%80%EC%9D%B4%EB%93%9C%EB%9D%BC%EC%9D%B8.pdf#page=29" target="_blank" rel="noopener" aria-label="원문 29쪽 열기(새 창)">원문 29쪽</a></h3>
-            <p>도입을 최종 확정합니다. 학생 개인정보가 조금이라도 입력⁠·⁠처리되는 서비스라면, 실제 활용 전에 반드시 보호자(또는 학생 본인)에게 ‘개인정보 수집⁠·⁠이용 및 제3자 제공’ 사전 동의를 받아야 합니다.</p></div>
+          <details class="step-fold"><summary><h3>도입 확정 및 개인정보 처리 동의 받기 <a class="pg" href="AI%C2%B7%EC%97%90%EB%93%80%ED%85%8C%ED%81%AC_%EA%B0%80%EC%9D%B4%EB%93%9C%EB%9D%BC%EC%9D%B8.pdf#page=29" target="_blank" rel="noopener" aria-label="원문 29쪽 열기(새 창)">원문 29쪽</a></h3></summary><div class="step-body">
+            <p>도입을 최종 확정합니다. 학생 개인정보가 조금이라도 입력⁠·⁠처리되는 서비스라면, 실제 활용 전에 반드시 보호자(또는 학생 본인)에게 ‘개인정보 수집⁠·⁠이용 및 제3자 제공’ 사전 동의를 받아야 합니다.</p></div></details>
         </li>
       </ol>
       <div class="tip" role="note">
@@ -892,6 +910,7 @@
         <p>학습지원 소프트웨어 <b>심의 절차와 개인정보 동의 절차는 별개</b>입니다. 심의를 통과했거나 심의 대상이 아닌 도구라도, 개인정보를 수집⁠·⁠이용한다면 반드시 동의 절차를 거쳐야 합니다. 동의서(가정통신문) 예시 양식은 별책 부록으로 제공됩니다.</p>
       </div>
       <p class="note">※ 교육부 학습지원 소프트웨어 학교운영위원회 심의 과정을 재구성한 것으로, 추후 변경될 수 있습니다. <a class="pg" href="AI%C2%B7%EC%97%90%EB%93%80%ED%85%8C%ED%81%AC_%EA%B0%80%EC%9D%B4%EB%93%9C%EB%9D%BC%EC%9D%B8.pdf#page=26" target="_blank" rel="noopener" aria-label="원문 26쪽 열기(새 창)">원문 26쪽</a></p>
+      <nav class="sec-nav" aria-label="이전·다음 섹션"><a class="prev" href="#guide"><span class="arr" aria-hidden="true">←</span> 이전: 대상별 길잡이</a><a class="next" href="#genai">다음: 생성형 AI <span class="arr" aria-hidden="true">→</span></a></nav>
     </div>
   </section>
 
@@ -1006,6 +1025,7 @@
           <li>실시간 모니터링, 유해 콘텐츠 차단, 개인정보 보호, 과의존 예방 체계는 반드시 먼저 갖춥니다.</li>
         </ul>
       </div>
+      <nav class="sec-nav" aria-label="이전·다음 섹션"><a class="prev" href="#adopt"><span class="arr" aria-hidden="true">←</span> 이전: 도입 절차</a><a class="next" href="#resources">다음: 자료 <span class="arr" aria-hidden="true">→</span></a></nav>
     </div>
   </section>
 
@@ -1036,6 +1056,7 @@
           <p class="note">별책 부록은 원문 7쪽의 자료 폴더 QR로 안내되어 있습니다. 파일이 필요하면 학교 담당 선생님께 문의해 주세요.</p>
         </article>
       </div>
+      <nav class="sec-nav" aria-label="이전·다음 섹션"><a class="prev" href="#genai"><span class="arr" aria-hidden="true">←</span> 이전: 생성형 AI</a></nav>
     </div>
   </section>
 </main>
@@ -1118,7 +1139,8 @@
   nav.addEventListener('scroll', markMore, { passive: true });
   window.addEventListener('resize', markMore);
   markMore();
-  nav.querySelectorAll('a').forEach(function (a) {
+  // 상단 메뉴와 섹션 끝 이전·다음: 이동 방향에 맞춰 메뉴 줄을 미리 숨김/표시
+  document.querySelectorAll('nav.menu a, .sec-nav a').forEach(function (a) {
     a.addEventListener('click', function () { prepareScroll(document.querySelector(a.getAttribute('href'))); });
   });
   try { if (localStorage.getItem('guide-big-font') === '1') setBig(true); } catch (e) {}
