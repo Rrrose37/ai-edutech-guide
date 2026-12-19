@@ -61,12 +61,14 @@
   .topbar { position: sticky; top: 0; z-index: 50; background: rgba(255,255,255,.96); border-bottom: 1px solid var(--line); backdrop-filter: blur(6px); }
   .topbar .wrap { display: flex; align-items: center; gap: 16px; min-height: 72px; }
   .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; flex-shrink: 0; min-height: 44px; }
-  .brand img.smoe { height: 30px; width: auto; display: block; }
+  /* 학교 이름 글자 크기는 교육청 로고 높이에 비례: 로고 속 글자 높이 ≈ 로고 높이 × 0.47 */
+  .brand { --logo-h: 30px; }
+  .brand img.smoe { height: var(--logo-h); width: auto; display: block; }
   .brand .divider { width: 1px; height: 20px; background: var(--line); }
   .brand .school-id { display: flex; align-items: center; gap: 7px; }
   .brand img.school { height: 26px; width: 26px; border-radius: 50%; display: block; }
   /* 교육청 로고 글자(약 15px)와 비슷한 크기·무게로 맞춰 두 기관이 나란히 보이게 */
-  .brand .school-name { font-size: .94rem; font-weight: 700; color: var(--navy); letter-spacing: -0.02em; white-space: nowrap; line-height: 1; }
+  .brand .school-name { font-size: calc(var(--logo-h) * .47); font-weight: 600; color: #231F20; letter-spacing: -0.02em; white-space: nowrap; line-height: 1; }  /* 색: 로고 글자색 */
   nav.menu { margin-left: auto; display: flex; gap: 4px; flex-wrap: wrap; }
   nav.menu a { text-decoration: none; color: var(--navy); font-weight: 600; font-size: 1rem; padding: 8px 12px; border-radius: var(--radius); }
   nav.menu a:hover { background: var(--accent-soft); }
@@ -306,7 +308,7 @@
   /* 태블릿 세로: 상단 메뉴가 두 줄로 접히지 않게 */
   @media (min-width: 721px) and (max-width: 960px) {
     .topbar .wrap { gap: 12px; }
-    .brand img.smoe { height: 26px; }
+    .brand { --logo-h: 26px; }
     nav.menu a { padding: 8px 9px; font-size: .95rem; }
     .fontbtn { padding: 0; min-width: 44px; font-size: 15px; }
     .fontbtn .fb-long { display: none; }
@@ -320,12 +322,14 @@
     .topbar .wrap { gap: 10px; }
     .fontbtn { margin-left: auto; padding: 4px 11px; font-size: 13px; }
     .brand { gap: 7px; }
-    .brand img.smoe { height: 24px; }
+    .brand { --logo-h: 30px; }
+    /* 로고를 줄이지 않도록 '글자 크게'는 짧은 아이콘형 */
+    .fontbtn { padding: 0; min-width: 44px; font-size: 15px; }
+    .fontbtn .fb-long { display: none; }
+    .fontbtn .fb-short { display: inline; }
     .brand .divider { height: 14px; }
     .brand .school-id { gap: 5px; }
     .brand img.school { width: 20px; height: 20px; }
-    /* 학교 이름: 14px 이상, 큰 글자 모드에서 조금 커짐 */
-    .brand .school-name { font-size: clamp(14px, .875rem, 15.5px); }
     /* 로고 줄은 늘 보이고, 메뉴 칩 줄은 그 아래에 겹쳐 두었다가 아래로 스크롤하면 로고 줄 뒤로 숨김 */
     .topbar { border-bottom: 0; box-shadow: 0 1px 0 var(--line); margin-bottom: var(--nav-h); }
     .topbar .wrap { background: #fff; padding-bottom: 8px; }
@@ -375,7 +379,7 @@
   }
   @media (max-width: 380px) {
     .brand .divider { display: none; }
-    .brand img.smoe { height: 20px; }
+    .brand { --logo-h: 28px; }
     .topbar .wrap { gap: 6px; }
     .brand .school-id { gap: 4px; }
     /* 좁은 폭: '글자 크게'를 짧은 아이콘형으로 */
@@ -392,7 +396,7 @@
   @media (max-width: 340px) {
     .topbar .wrap { padding-left: 14px; padding-right: 14px; }
     nav.menu { padding-left: 14px; padding-right: 14px; }
-    .brand img.smoe { height: 19px; }
+    .brand { --logo-h: 25px; }
   }
   @media print {
     .topbar, .who, .fontbtn, .tabs, .seg, .pick, .totop, .jump, .reset-btn, .other-aud, .qnav, .menu-reveal, .progress { display: none !important; }
